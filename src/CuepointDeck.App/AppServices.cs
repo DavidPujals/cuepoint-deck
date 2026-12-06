@@ -72,7 +72,7 @@ public sealed class AppServices
         ctl.Warning += Status;
         conn.StateChanged += _ => RaiseLive();
         conn.CompositionChanged += _ => { RebuildMatches(); AutoWatch(); RaiseLive(); };
-        conn.ClipStateChanged += clip => { if (clip.IsConnected) AutoWatch(clip); else if (clip.ClipId == conn.WatchedClip?.ClipId) AutoWatch(); RaiseLive(); };
+        conn.ClipStateChanged += clip => { AutoWatch(clip.IsConnected ? clip : null); RaiseLive(); };
         conn.TransportChanged += _ => RaiseLive();
         Connection = conn;
         Controller = ctl;
@@ -137,18 +137,17 @@ public sealed class AppServices
         }
     }
 
-    /// <summary>Follows whatever Resolume connects: the clip on the song layer first, else any connected clip that
-    /// belongs to a library song, else the clip that just connected.</summary>
+    /// <summary>Follows whatever Resolume connects: the clip on the song layer first, else a connected clip that
+    /// belongs to a library song, else the clip that just connected (see <see cref="ClipFollower"/>). Previewing a
+    /// copy of the song on another layer never moves it off the song layer.</summary>
     private void AutoWatch(ClipInfo? justConnected = null)
     {
         var comp = Connection?.Composition;
         if (comp is null) return;
 
-        ClipInfo? target = justConnected is { IsConnected: true } && (justConnected.Layer == Settings.SongLayer || Matches.SongForClip(justConnected.ClipId) is not null)
-            ? justConnected
-            : comp.ConnectedClipOn(Settings.SongLayer)
-              ?? comp.ConnectedClips.FirstOrDefault(c => Matches.SongForClip(c.ClipId) is not null)
-              ?? justConnected;
+        var matches = Matches;
+        var target = ClipFollower.Choose(comp.Clips, Connection!.WatchedClip, justConnected, Settings.SongLayer,
+                                         c => matches.SongForClip(c.ClipId) is not null);
 
         if (target is null)
         {

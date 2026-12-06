@@ -346,6 +346,9 @@ Everything below was only checked on a development PC with Arena on the same mac
 11. **Campus transfer**: export a few songs at one campus, import them at the other with Resolume running, check
    the suggested columns, and confirm the cards fire at the same moments in both places with the local videos'
    thumbnails.
-12. **Sheets and menus on the real screen**: alerts, the name prompt and the column picker should drop from just
+12. **Feedback while previewing**: with a song playing, click its copies on other layers (and the song clip itself)
+   in Resolume to preview them. The playhead in Cuepoint Deck should keep moving, and the log should show no
+   "Following" line for another layer.
+13. **Sheets and menus on the real screen**: alerts, the name prompt and the column picker should drop from just
    under the toolbar with a shadow and rounded corners and no title bar; context menus and pop-ups should have rounded
    corners and a shadow. (Screen captures on the development PC can't show window chrome.)

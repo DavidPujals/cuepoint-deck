@@ -189,6 +189,19 @@ Treat every composition message as authoritative and rebuild matches each time; 
 Flat from minute 4 on. The early growth is the WPF and GC heaps warming up, not a leak, but the 3-hour run on the show
 PC is the real test.
 
+## 6d. Following the right clip (field log, Carrington, Arena 7.29, 2026-12-06)
+
+- A column launch connects every layer of the column within ~2 ms: background (L1), ProPresenter copy (L3), the
+  song (L4, the song layer), a second copy (L5) and lyrics (L6). The connected states arrive one by one, and the
+  composition is re-sent ~300 ms later.
+- The L5 copies there report **no position parameter** (`position id 0`): they can't stream a playhead.
+- Clicking a clip in Resolume to preview it changes its state to `Connected & previewing` and back. That is not a
+  launch, but it arrives as a connected-state change.
+- Up to 0.5.1 the app followed whichever song clip had just changed state, so previewing the L5 copy moved it off L4
+  onto a clip with no playhead: jumps still worked, but no feedback arrived until another state change or a restart.
+  Since 0.5.2 the song layer always wins (`ClipFollower`), subscription changes are sent one at a time, and a
+  watchdog subscribes again (then reconnects) if the followed clip plays without a playhead for 3 s.
+
 ## 7. Clip matching data available
 
 Every clip gives `id`, `name.value`, `video.fileinfo.path` (absolute, as Arena sees it) and `video.fileinfo.exists`.
